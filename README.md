@@ -9,6 +9,8 @@
 ![Platforms: desktop and mobile](https://img.shields.io/badge/platforms-desktop%20%7C%20mobile-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+[![Play now](https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-e3352b?style=for-the-badge)](https://slay-bells.vercel.app)
+
 [![Slay Bells: New York trailer preview](docs/media/trailer-preview.gif)](docs/media/trailer.mp4)
 
 **[Watch the full trailer](docs/media/trailer.mp4)** (40 seconds, with sound)
@@ -38,6 +40,8 @@ Travel on foot, by car or by flying sleigh through Harlem, Midtown, Central Park
 - **Synthesized audio:** the carols and sound effects are generated in the browser.
 
 ## Getting started
+
+Play online at **[slay-bells.vercel.app](https://slay-bells.vercel.app)**, or run the game locally.
 
 Clone or download this repository and start a local web server in its folder. With Python 3:
 
