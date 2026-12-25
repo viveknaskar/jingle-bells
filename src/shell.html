@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Slay Bells: New York</title>
+<meta name="claude:search" content="Slay Bells: New York is a 3D open-world Santa game set in a snowy New York on Christmas Eve. The player walks, drives and flies a reindeer sleigh through Harlem, Midtown, Central Park and Brooklyn, knocks on ten doors, checks the naughty and nice list, and gives gifts to good neighbors or a slap to drug lords. Third-person action game with police heat, blizzards, traffic, breakable street lamps, vaulting and snowball fights.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;700&family=Mountains+of+Christmas:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f6f1e4;--night:#0b111d;--gold:#ffd23c;--red:#e3352b;--ice:#a9cdf2;--ui:Oswald,"Arial Narrow",sans-serif}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:500 17px/1.4 var(--ui)}
+body{user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{font:500 18px/1 var(--ui);color:var(--ink);background:#1b2536;border:0;padding:0 18px;min-height:46px;cursor:pointer}
+button:hover{background:#2a3850}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}button[aria-pressed=true]{background:var(--ink);color:var(--night)}
+.go1{background:var(--red);font-size:26px;min-height:64px;padding:0 44px}.go1:hover{background:#ff4c40}
+.screen{position:fixed;inset:0;z-index:20;padding:max(24px,env(safe-area-inset-top)) max(clamp(20px,5vw,72px),env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(clamp(20px,5vw,72px),env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important}}
+</style></head><body data-s="load">
+<canvas id="c" tabindex="0" aria-label="Game view"></canvas>
+<style>
+#loading{background:linear-gradient(#0b111d,#2b2136 60%,#a3442f);display:flex;flex-direction:column;justify-content:flex-end;gap:14px}
+#loading h1,#title h1{font:400 clamp(64px,13vw,176px)/.86 Anton,Impact,sans-serif;text-transform:uppercase}
+#lbw{height:8px;background:#0006;max-width:520px}#lb{height:100%;background:var(--gold);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+</style>
+<div id="loading" class="screen"><h1>Slay Bells</h1><p id="lt">Loading</p><div id="lbw"><div id="lb"></div></div></div>
+<style>
+#title{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(90deg,#080c16d9,#080c1680 38%,#0000 62%),linear-gradient(0deg,#080c16b0,#0000 34%)}
+#title h1{color:var(--ink);text-shadow:0 4px 40px #0008}#title h1 span{display:block;font-size:.3em;line-height:1.2;color:var(--gold)}
+#title .lead{font-size:clamp(17px,1.7vw,21px);max-width:34em;margin:18px 0 24px;text-shadow:0 1px 6px #000}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>span{min-width:70px;color:var(--ice)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 26px;max-width:900px;font-size:16px;font-weight:400}.keys b{color:var(--gold);font-weight:500;margin-right:8px}
+.touch .keys{display:none}@media(max-height:620px){#title .keys{display:none}}@media(max-width:700px){#title .keys{display:none}}
+</style>
+<section id="title" class="screen" hidden><div><h1>Slay Bells<span>New York</span></h1><p class="lead">It is Christmas Eve. Ten doors, one sleigh, and a list that never lies. Good neighbors get a gift. Drug lords get a slap.</p><div class="row"><button id="play" class="go1">Start the night</button></div></div>
+<div><div class="row" style="margin-bottom:16px"><span>Graphics</span><button data-q="low">Low</button><button data-q="med">Medium</button><button data-q="high">High</button><button data-o="music">Music on</button><button data-o="voice">Voices on</button></div>
+<div class="keys"><div><b>WASD</b>Move or drive</div><div><b>Mouse</b>Look around</div><div><b>Shift</b>Sprint, vault, boost</div><div><b>Space</b>Jump, fly up, handbrake</div><div><b>C</b>Fly down</div><div><b>E</b>Knock, ride, drive</div><div><b>Click</b>Throw a snowball</div><div><b>F</b>Slap</div><div><b>G</b>Whistle for the sleigh</div><div><b>Tab</b>Switch stop</div><div><b>M</b>City map</div><div><b>R</b>Radio</div></div></div></section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;text-shadow:0 1px 3px #000c,0 0 12px #0006}
+#mapw{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:clamp(150px,17vw,250px)}
+#mm{width:100%;aspect-ratio:5/3.4;display:block;border:3px solid #0b111dcc}
+.bar{height:9px;background:#0b111dcc;margin-top:4px;position:relative}.bar i{position:absolute;inset:1px;transform-origin:0 0}.bars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:13px;font-weight:400}.bars label{display:block}.low{animation:pulse .7s infinite alternate}@keyframes pulse{to{filter:brightness(2)}}
+#tr{position:absolute;right:max(24px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));text-align:right}#clock{font:400 clamp(34px,4vw,54px)/1 Anton,Impact,sans-serif}#cheer{font-size:24px;color:#8fe0a4;line-height:1.3}
+#stars{height:30px;display:flex;gap:4px;justify-content:flex-end}#stars i{width:26px;height:26px;background:#0b111d99;clip-path:polygon(50% 0,62% 36%,100% 36%,69% 58%,81% 96%,50% 73%,19% 96%,31% 58%,0 36%,38% 36%)}#stars i.on{background:var(--ink)}#stars.cool i.on{animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
+#tl{position:absolute;left:max(24px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));max-width:min(360px,46vw)}#stopsLeft{font-size:24px;line-height:1.2}#dist{color:var(--gold)}
+.toast{background:#0b111dd9;padding:9px 14px;margin-top:8px;font-size:16px;font-weight:400;animation:tin .25s;text-shadow:none;transition:opacity .5s}.toast.bad{background:#7d1812e6}.toast.good{background:#14583ae6}.toast.out{opacity:0}@keyframes tin{from{transform:translateX(-30px);opacity:0}}
+#sub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(760px,74vw);text-align:center;font-size:clamp(18px,1.9vw,25px);font-weight:400;line-height:1.35}#sub b{color:var(--gold);font-weight:500;margin-right:4px}
+#prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-size:22px;white-space:nowrap}#prompt kbd{font:500 20px/34px var(--ui);width:36px;text-align:center;background:var(--ink);color:var(--night);text-shadow:none}
+#br{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));text-align:right}#speed{font:400 clamp(28px,3vw,42px)/1 Anton,Impact,sans-serif}#alt{color:var(--ice)}#dist0{font:700 34px/1.1 "Mountains of Christmas",cursive;color:var(--ink);opacity:0}#dist0.go{animation:dn 4.5s}@keyframes dn{10%,75%{opacity:1}}
+.bub{position:absolute;left:0;top:0;background:var(--ink);color:var(--night);padding:4px 11px;font-size:16px;text-shadow:none;white-space:nowrap}
+#big{position:absolute;left:0;right:0;top:32%;text-align:center}#big strong{display:block;font:400 clamp(52px,11vw,150px)/1 Anton,Impact,sans-serif;text-transform:uppercase;text-shadow:0 5px 0 #0b111d,0 0 60px #000}#big span{font-size:clamp(17px,2vw,24px);background:#0b111dcc;padding:4px 16px}#big.go strong{animation:slam .35s cubic-bezier(.2,1.6,.4,1)}@keyframes slam{from{transform:scale(2.6) rotate(-6deg);opacity:0}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}#flash.go{animation:fl .3s}@keyframes fl{0%{opacity:.75}}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;z-index:9;transition:height .5s}body::before{top:0}body::after{bottom:0}body.cine::before,body.cine::after{height:10vh}.cine #mapw,.cine #tr,.cine #tl,.cine #br,.cine #touch{opacity:0}#mapw,#tr,#tl,#br{transition:opacity .4s}.cine #sub{bottom:12.5%}
+#list{position:absolute;right:clamp(16px,7vw,130px);top:50%;width:min(370px,64vw);transform:translateY(-54%) rotate(1.5deg);color:#3a2412;text-shadow:none;background:radial-gradient(circle at 30% 20%,#f8ebc8,#e4c98f);padding:30px 32px 34px;animation:unr .5s;font-weight:400;box-shadow:0 18px 60px #000a}#list::before,#list::after{content:"";position:absolute;left:-14px;right:-14px;height:20px;background:linear-gradient(#c9a566,#f3dfaf 45%,#a88246);border-radius:10px}#list::before{top:-9px}#list::after{bottom:-9px}@keyframes unr{from{clip-path:inset(0 -20px 100% -20px)}to{clip-path:inset(-12px -20px -12px -20px)}}
+#list h2{font:700 34px/1.05 "Mountains of Christmas",cursive}#list p{font-size:17px;color:#7b5526}#list ul{padding:0;list-style:none;margin-top:12px;font:700 22px/1.25 "Mountains of Christmas",cursive}#list li{padding:7px 0;border-top:1px solid #b8904f88;opacity:0;animation:ink .5s forwards}@keyframes ink{to{opacity:1}}
+#stamp{font:400 60px/1 Anton,Impact,sans-serif;text-transform:uppercase;height:0;opacity:0;text-align:center}#stamp.go{opacity:.94;height:74px;margin-top:12px;transform:rotate(-9deg);animation:slam .28s}#stamp.bad{color:#c01712}#stamp.good{color:#14713d}
+#meter{position:absolute;left:50%;bottom:30%;width:min(430px,70vw);height:30px;transform:translateX(-50%);background:linear-gradient(90deg,#3f77b8,#e8c33a 55%,#e3352b 86%,#ff2fd0 96%);border:3px solid #0b111d}#mfill{position:absolute;inset:-9px 0;pointer-events:none}#mfill::before{content:"";position:absolute;left:-3px;top:0;bottom:0;width:6px;background:#fff;box-shadow:0 0 0 2px #0b111d}
+#touch{display:none}.touch #touch{display:block}#stick{position:absolute;left:24px;bottom:24px;width:124px;height:124px;border-radius:50%;background:#0b111d70;pointer-events:auto;touch-action:none}#knob{position:absolute;inset:34px;border-radius:50%;background:#f6f1e4c0}#tb{position:absolute;right:16px;bottom:16px;display:grid;grid-template-columns:repeat(3,62px);gap:8px}#tb button{pointer-events:auto;padding:0;height:56px;font-size:15px;background:#0b111da0;touch-action:none}.touch #mapw{bottom:auto;top:92px;width:130px}.touch #br{bottom:220px}.touch #toasts{margin-top:172px}
+@media(max-width:640px){#sub{width:92vw}.bars label{font-size:12px}#list{right:50%;transform:translate(50%,-54%) rotate(1.5deg);width:78vw}}
+</style>
+<div id="hud" hidden><div id="flash"></div>
+<div id="tl"><div id="stopsLeft"></div><div id="dist"></div><div id="toasts" role="status"></div></div>
+<div id="tr"><div id="clock"></div><div id="cheer"></div><div id="stars"></div></div>
+<div id="mapw"><canvas id="mm" width="400" height="272"></canvas><div class="bars"><label>Health<div class="bar"><i id="hp" style="background:#e3463b"></i></div></label><label>Warmth<div class="bar"><i id="wm" style="background:#ff9d3c"></i></div></label><label>Magic<div class="bar"><i id="mg" style="background:#7fc4ff"></i></div></label></div></div>
+<div id="br"><div id="dist0"></div><div id="speed"></div><div id="alt"></div></div>
+<div id="big" hidden></div><div id="meter" hidden><div id="mfill"></div></div>
+<div id="list" hidden><h2 id="lname"></h2><p id="ljob"></p><ul id="ldeeds"></ul><div id="stamp"></div></div>
+<div id="prompt" hidden><kbd>E</kbd><span id="ptxt"></span></div><div id="sub"></div>
+<div id="touch"><div id="stick"><div id="knob"></div></div><div id="tb"><button data-k="pause">Menu</button><button data-k="call">Whistle</button><button data-k="up">Up</button><button data-k="ball">Snow</button><button data-k="slap">Slap</button><button data-k="dn">Down</button><button data-k="boost">Boost</button><button data-k="use" style="grid-column:span 2;background:#e3352bd0">Use</button></div></div></div>
+<style>
+.panel{display:grid;place-content:center;background:#080c16cc;gap:18px;justify-items:start}.panel h2{font:400 clamp(44px,8vw,96px)/1 Anton,Impact,sans-serif;text-transform:uppercase}.panel .lead{font-size:20px;font-weight:400}
+#estats{display:grid;grid-template-columns:repeat(3,auto);gap:16px 44px}#estats dt{color:var(--ice);font-weight:400}#estats dd{margin:0;font:400 36px/1.1 Anton,Impact,sans-serif}@media(max-width:600px){#estats{grid-template-columns:1fr 1fr}}
+#mapBig{background:#0b111dee;display:flex;flex-direction:column;gap:12px}#bigc{flex:1;min-height:0;width:100%}
+</style>
+<section id="pause" class="screen panel" hidden><h2>Cocoa break</h2><div class="row"><button id="resume" class="go1">Back to work</button><button id="restart">Restart the night</button></div><div class="row"><span>Graphics</span><button data-q="low">Low</button><button data-q="med">Medium</button><button data-q="high">High</button><button data-o="music">Music on</button><button data-o="voice">Voices on</button></div><div class="keys"><div><b>E</b>Knock, ride, drive</div><div><b>Shift</b>Sprint and vault</div><div><b>Space</b>Jump or fly up</div><div><b>C</b>Fly down</div><div><b>Click</b>Snowball</div><div><b>F</b>Slap</div><div><b>G</b>Whistle for the sleigh</div><div><b>Tab</b>Switch stop</div><div><b>M</b>City map</div></div></section>
+<section id="mapBig" class="screen" hidden><div class="row"><button id="mapClose">Close map</button><p>? marks a door. S is your sleigh. Orange dots are fires where you can warm up.</p></div><canvas id="bigc"></canvas></section>
+<section id="end" class="screen panel" hidden><h2 id="eh"></h2><p id="ep" class="lead"></p><dl id="estats"></dl><button id="again" class="go1">Play again</button></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+const POST={EffectComposer,RenderPass,UnrealBloomPass,OutputPass,ShaderPass};
+/*JS*/
+</script></body></html>
