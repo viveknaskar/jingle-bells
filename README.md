@@ -7,6 +7,7 @@
 ![three.js r160](https://img.shields.io/badge/three.js-r160-000000?logo=threedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)
 ![Platforms: desktop and mobile](https://img.shields.io/badge/platforms-desktop%20%7C%20mobile-2ea44f)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [![Slay Bells: New York trailer preview](docs/media/trailer-preview.gif)](docs/media/trailer.mp4)
 
@@ -103,3 +104,7 @@ The game is a static site and has no build step. Any static host can serve it. O
 - Brick and water textures come from the three.js examples.
 - Walk, run and gesture motion is converted from the Mixamo characters in the three.js examples.
 - *Jingle Bells*, *Deck the Halls* and *Carol of the Bells* are played by the game's own synthesizer.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The third-party motion data and textures in `data/`, listed under [Credits](#credits), remain under their original terms.
