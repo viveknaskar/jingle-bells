@@ -1,3 +1,15 @@
+import {angDiff, charMat, clamp, loadClips} from './chars.js';
+import {$, Q, TOUCH, UT, camera, renderer, scene, setQualityName} from './core.js';
+import {groundH, pushOut} from './map.js';
+import {MAT, buildMaterials, roadMat, walkMat, waterMat} from './materials.js';
+import {buildWorld, coneMat} from './world.js';
+import {VEH, _eu, buildFleet, buildSleigh, drawFleet, poseSleigh, sleigh} from './vehicles.js';
+import {_v1, applyQ, bloomP, buildFX, composer, dynScale, frameN, fxUpdate, gradeP, lightsUpdate, render, setDynScale} from './fx.js';
+import {audioUpdate} from './audio.js';
+import {DYN, PROPS, buildCarFX, fleetFX, propsUpdate, vehProps} from './real.js';
+import {G, GOONS, NIGHT, P, PEDS, STOPS, buildGame, camUpdate, carDrive, cutUpdate, flyUpdate, footUpdate, goonUpdate, heat, heatUpdate, inp, keys, pedUpdate, place, policeAI, pressed, shotsUpdate, sleighCall, sleighDrive, spawnTraffic, startStop, survival, timersUpdate, trafficAI, vehVeh, weather, worldUpdate} from './game.js';
+import {bubble, buildMap, endGame, hudUpdate, setState, startGame, syncOpt, touchSetup} from './ui.js';
+
 // ===== MAIN LOOP =====
 let last=0,fpsA=60,fpsT=0;
 function step(dt0){const dt=dt0*G.slow;timersUpdate(dt0);worldUpdate(dt);G.t+=dt;G.shake=Math.max(0,G.shake-dt0*1.6);G.hurt=Math.max(0,G.hurt-dt0*1.8);gradeP.uniforms.hurt.value=G.hurt*.7+(G.hp<25?.25:0);
@@ -19,10 +31,10 @@ function step(dt0){const dt=dt0*G.slow;timersUpdate(dt0);worldUpdate(dt);G.t+=dt
 let tcT=0,tcY=0;function titleCam(dt){tcT+=dt;// slow street-level drift with the tree behind
  const t=tcT*.05;const pt=innerWidth<innerHeight;camera.position.set(257+Math.sin(t)*1.2,2.1+Math.sin(t*.7)*.25,343.4+Math.cos(t)*.8);const look=pt?[268,2.6,333]:[263.6,3.3,333.6];tcY=Math.atan2(look[0]-camera.position.x,look[2]-camera.position.z);camera.up.set(0,1,0);camera.lookAt(...look);camera.fov=innerWidth<innerHeight?70:50;camera.updateProjectionMatrix()}
 function frame(t){requestAnimationFrame(frame);if(window.HOLD)return;const raw=Math.min(.25,(t-last)/1000||.016);last=t;if(document.hidden)return;if(G.state!='pause'){let d=Math.min(raw,.1);if(d>.045){step(d/2);step(d/2)}else step(d)}else hudUpdate(0);render(raw);
- fpsA+=((1/Math.max(raw,.001))-fpsA)*.04;fpsT+=raw;if(fpsT>4&&G.state!='pause'){fpsT=0;if(fpsA<27&&dynScale>.5){dynScale=Math.max(.5,dynScale*.84);applyQ()}}}
+ fpsA+=((1/Math.max(raw,.001))-fpsA)*.04;fpsT+=raw;if(fpsT>4&&G.state!='pause'){fpsT=0;if(fpsA<27&&dynScale>.5){setDynScale(Math.max(.5,dynScale*.84));applyQ()}}}
 async function boot(){const bar=(t,p)=>{$('lt').textContent=t;$('lb').style.transform=`scaleX(${p})`;return new Promise(r=>setTimeout(r,30))};
  try{syncOpt();if(TOUCH)touchSetup();await bar('Loading fonts',.05);try{await Promise.race([Promise.all([document.fonts.load('700 40px Oswald'),document.fonts.load('500 40px Oswald')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
- await bar('Painting brownstones',.15);await buildMaterials();await bar('Building New York',.4);buildWorld();await bar('Parking the taxis',.6);buildFleet();buildCarFX();buildSleigh();await bar('Waking the reindeer',.72);buildFX();await bar('Checking the list twice',.82);buildGame();buildMap();await bar('Making it snow',.94);poseSleigh(0);P.ch.play('idle');P.ch.g.position.set(P.x,P.y,P.z);P.ch.g.rotation.y=P.h;setState('title');step(.016);render(.016);
+ await bar('Painting brownstones',.15);await Promise.all([loadClips(),buildMaterials()]);await bar('Building New York',.4);buildWorld();await bar('Parking the taxis',.6);buildFleet();buildCarFX();buildSleigh();await bar('Waking the reindeer',.72);buildFX();await bar('Checking the list twice',.82);buildGame();buildMap();await bar('Making it snow',.94);poseSleigh(0);P.ch.play('idle');P.ch.g.position.set(P.x,P.y,P.z);P.ch.g.rotation.y=P.h;setState('title');step(.016);render(.016);
  $('loading').hidden=true;$('title').hidden=false;window.READY=1;requestAnimationFrame(frame)}catch(e){console.error(e);$('lt').textContent='Could not start the 3D engine: '+e.message+'. Try a recent Chrome, Edge, Safari or Firefox with hardware acceleration on.'}}
-window.GAME={get PROPS(){return PROPS},get DYN(){return DYN},get bloomP(){return bloomP},get composer(){return composer},MAT,get mats(){return{roadMat,walkMat,waterMat,coneMat,charMat}},G,P,STOPS,VEH,GOONS,PEDS,sleigh:()=>sleigh,camera,step,render,startGame,startStop,keys,scene,renderer,heat,UT,applyQ,setQ:q=>{qName=q;applyQ()},endGame};
+window.GAME={get PROPS(){return PROPS},get DYN(){return DYN},get bloomP(){return bloomP},get composer(){return composer},MAT,get mats(){return{roadMat,walkMat,waterMat,coneMat,charMat}},G,P,STOPS,VEH,GOONS,PEDS,sleigh:()=>sleigh,camera,step,render,startGame,startStop,keys,scene,renderer,heat,UT,applyQ,setQ:q=>{setQualityName(q);applyQ()},endGame};
 boot();

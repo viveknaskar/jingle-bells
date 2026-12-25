@@ -1,6 +1,13 @@
+import * as THREE from 'three';
+import {clamp, lerp, mulberry, noise3} from './chars.js';
+import {GB, PI, R, RI, TAU, UT, V3, cv, mat4, pick, rnd, scene, tex} from './core.js';
+import {LX, LZ, NX, NZ, RIV, RIVZ0, RIVZ1, addCol, addRamp, inBlock, isPark, roadH, roadV} from './map.js';
+import {MAT, NOISE_GLSL, roadMat, towerTex, walkMat, waterMat} from './materials.js';
+import {PREF, addProp} from './real.js';
+
 // ===== WORLD: New York on Christmas Eve =====
 const cells={};const gb=(x,z,m)=>{const k=Math.floor(clamp(x,-10,513)/84)+'_'+Math.floor(clamp(z,-10,740)/92);const c=cells[k]||(cells[k]={});return c[m]||(c[m]=new GB())};
-const DOORS=[],LAMPS=[],FIRES=[],COOKIES=[],STEAM=[],lightDots=[];
+export const DOORS=[],LAMPS=[],FIRES=[],COOKIES=[],STEAM=[],lightDots=[];
 const BRN=[[.75,.62,.55],[1,.95,.9],[.85,.75,.7],[1.1,.95,.85],[.7,.66,.66]];
 function wallBox(x0,z0,x1,z1,y0,y1,mat,tint,o={}){const cw=o.cw||2.5,fh=o.fh||3.4,B=gb((x0+x1)/2,(z0+z1)/2,mat),N=o.n||4;const F=Math.max(1,Math.round((y1-y0)/fh)),cu=w=>Math.max(1,Math.round(w/cw));
  const f=(a,b,n,w)=>{const u0=RI(0,N-1)/N,v0=RI(0,N-1)/N,u1=u0+cu(w)/N,v1=v0+F/N;B.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[u0,v0,u1,v0,u1,v1,u0,v1],tint)};
@@ -52,10 +59,10 @@ const billMats=[];function billboard(x,z,y,w,h,side,k){const[c,g]=cv(1024,Math.r
  const m=new THREE.MeshBasicMaterial({map:tex(c,true,false)});m.color.setScalar(1.7);billMats.push(m);const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);const d=SD[side];p.position.set(x+d.o[0]*.35,y,z+d.o[1]*.35);p.rotation.y=Math.atan2(d.o[0],d.o[1]);p.layers.enable(1);scene.add(p);fbox('metal',side,x,z,-w/2-.25,w/2+.25,0,.3,y-h/2-.25,y+h/2+.25,[.05,.05,.06])}
 function pineGeo(h,seed,lit){const G=new GB(),r=mulberry(seed);G.geo(new THREE.CylinderGeometry(.12*h/6,.2*h/6,h*.3,7),mat4(0,h*.12,0),[.1,.07,.05]);const L=Math.round(7+h*.4);for(let i=0;i<L;i++){const t=i/L,rad=h*.27*(1-t)+.12,y=h*(.14+.84*t);const n=Math.max(9,Math.round(26*(1-t)));const cn=new THREE.ConeGeometry(rad,h*.2*(1-t*.5),n*2,2,true);const P=cn.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k),yy=P.getY(k);const e=Math.hypot(x,z)/rad;const j=(k%2?.72:1.12)*(.85+.3*r());if(e>.3){P.setX(k,x*j);P.setZ(k,z*j);P.setY(k,yy-(k%2?0:.12*rad)*e)}}cn.computeVertexNormals();const c=.8+.4*r();G.geo(cn,mat4(0,y,0,r()*6),[.035*c,.085*c,.05*c])}return G.build()}
 function treeGeo(seed){const G=new GB(),r=mulberry(seed);const br=(p,d,l,w,k)=>{const e=p.clone().addScaledVector(d,l);const q=new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d);const m=new THREE.Matrix4().compose(p.clone().add(e).multiplyScalar(.5),q,V3(1,1,1));G.geo(new THREE.CylinderGeometry(w*.68,w,l,k>2?7:4,1,true),m,[.1,.085,.075]);if(!k)return;const n=k>2?3:2+(r()<.5?1:0);for(let i=0;i<n;i++){const nd=d.clone().add(V3((r()-.5)*1.5,(r()-.1)*.6,(r()-.5)*1.5)).normalize();br(e,nd,l*(.62+r()*.2),w*.62,k-1)}};br(V3(0,0,0),V3(0,1,0),2.6,.17,4);return G.build()}
-function inst(geo,mat,list,shadow=true,refl=false,ref){if(!list.length)return null;const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((l,i)=>{if(ref)PREF[ref][l.i]={m,k:i};m.setMatrixAt(i,l.m||l);if(l.c)m.setColorAt(i,new THREE.Color(...l.c))});m.castShadow=shadow;m.receiveShadow=shadow;m.computeBoundingSphere();if(refl)m.layers.enable(1);scene.add(m);return m}
+export function inst(geo,mat,list,shadow=true,refl=false,ref){if(!list.length)return null;const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((l,i)=>{if(ref)PREF[ref][l.i]={m,k:i};m.setMatrixAt(i,l.m||l);if(l.c)m.setColorAt(i,new THREE.Color(...l.c))});m.castShadow=shadow;m.receiveShadow=shadow;m.computeBoundingSphere();if(refl)m.layers.enable(1);scene.add(m);return m}
 const chunked=(list,f)=>{const o={};for(const m of list){const e=(m.m||m).elements,k=Math.floor(e[12]/126)+'_'+Math.floor(e[14]/126);(o[k]=o[k]||[]).push(m)}Object.values(o).forEach(f)};
-let glowDots,coneMat,poolMat;
-function buildWorld(){const trees=[],pines=[],piles=[],lamps=[],hyd=[],bins=[];
+export let glowDots,coneMat,poolMat;
+export function buildWorld(){const trees=[],pines=[],piles=[],lamps=[],hyd=[],bins=[];
  // ground pieces
  const gp=(x0,z0,x1,z1,mat,y=0,uvx=0)=>{const g=new GB();const nx=Math.max(1,Math.round((x1-x0)/42)),nz=Math.max(1,Math.round((z1-z0)/42));for(let a=0;a<nx;a++)for(let b=0;b<nz;b++){const X0=lerp(x0,x1,a/nx),X1=lerp(x0,x1,(a+1)/nx),Z0=lerp(z0,z1,b/nz),Z1=lerp(z0,z1,(b+1)/nz);g.quad([X0,y,Z1],[X1,y,Z1],[X1,y,Z0],[X0,y,Z0],[0,1,0],[uvx,0,uvx,0,uvx,0,uvx,0])}const m=new THREE.Mesh(g.build(),mat);m.receiveShadow=true;scene.add(m);return m};
  gp(-7,-7,511,RIVZ0,roadMat);gp(-7,RIVZ1,511,735,roadMat);gp(243,RIVZ0,261,RIVZ1,roadMat);
@@ -126,4 +133,4 @@ function buildWorld(){const trees=[],pines=[],piles=[],lamps=[],hyd=[],bins=[];
  let tri=0;for(const k in cells)for(const m in cells[k]){const g=cells[k][m].build();tri+=g.index.count/3;g.computeBoundingSphere();const me=new THREE.Mesh(g,MAT[m]);me.castShadow=m!='glow'&&m!='metal';me.receiveShadow=m!='glow';me.layers.enable(1);me.matrixAutoUpdate=false;scene.add(me);cells[k][m]=null}
  {const g=new THREE.IcosahedronGeometry(1,0),m=new THREE.MeshBasicMaterial();chunked(lightDots.map(d=>({m:mat4(d[0],d[1],d[2],0,d[3]),c:d[4]})),l=>{const o=inst(g,m,l,false,true)})}
  console.log('tris',tri|0,'doors',DOORS.length,'lamps',LAMPS.length)}
-const SIGNALS=[];
+export const SIGNALS=[];

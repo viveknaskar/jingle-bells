@@ -1,5 +1,10 @@
+import * as THREE from 'three';
+import {mulberry} from './chars.js';
+import {PI, R, TAU, UT, cv, loadImg, pick, renderer, scene, tex} from './core.js';
+import {LZ} from './map.js';
+
 // ===== MATERIALS + PROCEDURAL TEXTURES =====
-const NOISE_GLSL=`
+export const NOISE_GLSL=`
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return .5*vn(p)+.25*vn(p*2.03+7.)+.125*vn(p*4.1+3.)+.0625*vn(p*8.3);}`;
@@ -43,7 +48,7 @@ function facade(style,brickImg,seed){const r=mulberry(seed);r.t=0;const S=1024,[
   for(const q of[g,e]){q.fillStyle=q===g?(style=='brown'?'#201612':'#d9d5cb'):'#000';q.fillRect(x+w/2-3,y,6,h);q.fillRect(x,y+h/2-5,w,10);q.fillRect(x,y,w,5);q.fillRect(x,y,5,h);q.fillRect(x+w-5,y,5,h);q.fillRect(x,y+h-6,w,6)}
   if(j%4==1&&r()<.35){for(let k=0;k<=10;k++){const lx=x-8+(w+16)*k/10,ly=y-10+Math.sin(k/10*PI)*10;e.fillStyle=g.fillStyle=['#ff3b30','#34ff6a','#ffd23c','#4a8bff'][k%4];e.beginPath();e.arc(lx,ly,4.5,0,7);e.fill();g.beginPath();g.arc(lx,ly,4,0,7);g.fill()}}}
  return{map:tex(c),emissiveMap:tex(ec),bumpMap:tex(bc,false)}}
-function towerTex(style,seed){const r=mulberry(seed),S=1024,[c,g]=cv(S),[ec,e]=cv(S),[rc,rg]=cv(S);const N=8,cw=S/N;const pal={glass:['#26333f','#121a24'],stone:['#7e776a','#141a22'],bronze:['#4e3d2c','#1a1712']}[style];g.fillStyle=pal[0];g.fillRect(0,0,S,S);e.fillStyle='#000';e.fillRect(0,0,S,S);rg.fillStyle='#b0b0b0';rg.fillRect(0,0,S,S);
+export function towerTex(style,seed){const r=mulberry(seed),S=1024,[c,g]=cv(S),[ec,e]=cv(S),[rc,rg]=cv(S);const N=8,cw=S/N;const pal={glass:['#26333f','#121a24'],stone:['#7e776a','#141a22'],bronze:['#4e3d2c','#1a1712']}[style];g.fillStyle=pal[0];g.fillRect(0,0,S,S);e.fillStyle='#000';e.fillRect(0,0,S,S);rg.fillStyle='#b0b0b0';rg.fillRect(0,0,S,S);
  for(let j=0;j<N;j++){const rowLit=r()<.18;for(let i=0;i<N;i++){const px=style=='stone'?cw*.2:4,x=i*cw+px,w=cw-px*2,y=j*cw+(style=='stone'?cw*.18:cw*.1),h=cw*(style=='stone'?.62:.74);const lit=rowLit||r()<.36;
   const gr=g.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,pal[1]);gr.addColorStop(1,'#31465c');g.fillStyle=gr;g.fillRect(x,y,w,h);rg.fillStyle='#1c1c1c';rg.fillRect(x,y,w,h);
   if(lit){const cool=r()<.45,a=.35+r()*.65;for(const q of[g,e]){q.globalAlpha=a;q.fillStyle=cool?'#cfe0ff':'#ffd9a0';q.fillRect(x,y,w,h);q.fillStyle='rgba(20,15,10,.6)';q.fillRect(x,y+h*.62,w,h*.38);for(let k=0;k<3;k++)if(r()<.7)q.fillRect(x+w*r()*.8,y+h*.42,w*.12,h*.4);q.globalAlpha=1;q.fillStyle='rgba(255,255,255,.7)';q.fillRect(x+w*.1,y+3,w*.32,4);q.fillRect(x+w*.58,y+3,w*.32,4)}}
@@ -58,8 +63,8 @@ function shopTex(k){const r=mulberry(77+k);r.t=.2;const W=2048,H=512,[c,g]=cv(W,
   glass(x+24,150,190,300);glass(x+312,150,176,300);glass(x+234,170,60,315);
   for(const q of[g,e]){q.font='700 54px Oswald,Impact,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillStyle=s[2];q.fillText(s[0],x+256,78,460)}}
  grit(g,W,H,3000,.06);return{map:tex(c),emissiveMap:tex(ec)}}
-const MAT={};let waterMat,roadMat,walkMat,reflRT,reflCam;const reflMatrix={value:new THREE.Matrix4()},reflTex={value:null},reflOn={value:0};
-async function buildMaterials(){const bi=await loadImg(ASSET.brick),wi=await loadImg(ASSET.water);
+export const MAT={};export let waterMat,roadMat,walkMat,reflRT,reflCam;export const reflMatrix={value:new THREE.Matrix4()},reflTex={value:null},reflOn={value:0};
+export async function buildMaterials(){const bi=await loadImg(new URL('../data/brick.jpg',import.meta.url).href),wi=await loadImg(new URL('../data/water.jpg',import.meta.url).href);
  const std=(o,sn=1,par=null)=>snowify(new THREE.MeshStandardMaterial({vertexColors:true,...o}),sn,par);const E=new THREE.Color(1,1,1);
  for(const[k,s]of[['brown',11],['red',22],['lime',33],['pale',44],['dark',55]]){const t=facade(k,bi,s);MAT[k]=std({...t,emissive:E,emissiveIntensity:1.25,roughness:.88,bumpScale:3.2,envMapIntensity:.5},1,[.55/10,.55/13.6,2])}
  for(const[k,s]of[['glass',61],['stone',62],['bronze',63]]){const t=towerTex(k,s);MAT[k]=std({...t,emissive:E,emissiveIntensity:1.15,roughness:1,metalness:k=='stone'?0:.35,envMapIntensity:1.1},1,[.5/12.4,.5/26.4,2])}
@@ -101,7 +106,7 @@ float band(float d,float c,float w){return 1.-smoothstep(w,w+.05,abs(d-c));}`)
  .replace('#include <normal_fragment_maps>',`{float h=(fb(vWP.xz*1.6)*.16+fb(vWP.xz*9.)*.02)*sA;vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);vec3 R1=cross(b,normal),R2=cross(normal,a);float dt=dot(a,R1);vec3 gr=sign(dt)*(dFdx(h)*R1+dFdy(h)*R2);normal=normalize(abs(dt)*normal-gr*(1.-smoothstep(8.,60.,vViewPosition.z)));}`)};
  const wt=new THREE.Texture(wi);wt.needsUpdate=true;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(60,60);waterMat=new THREE.MeshStandardMaterial({color:0x07121d,roughness:.14,metalness:.3,normalMap:wt,normalScale:new THREE.Vector2(.55,.55),envMapIntensity:1.5});
  buildSkyEnv()}
-let skyU;
+export let skyU;
 function buildSkyEnv(){skyU={dawn:{value:0},uT:UT.time,storm:UT.storm};const sm=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:skyU,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform float dawn,uT,storm;${NOISE_GLSL}
  void main(){vec3 v=normalize(d);float h=clamp(v.y,-.05,1.);vec3 top=mix(vec3(.010,.018,.045),vec3(.10,.17,.38),dawn),mid=mix(vec3(.035,.05,.10),vec3(.50,.33,.42),dawn),hor=mix(vec3(.17,.12,.13),vec3(1.05,.52,.30),dawn*smoothstep(-.4,.9,v.x));vec3 c=mix(hor,mid,smoothstep(0.,.22,h));c=mix(c,top,smoothstep(.15,.75,h));
  vec2 p=v.xz/(h+.16);float cl=smoothstep(.38,.75,fb(p*.9+uT*.006)+.12);c=mix(c,mix(vec3(.075,.075,.10),vec3(.75,.45,.45),dawn),cl*.75*smoothstep(.0,.18,h));
@@ -114,3 +119,6 @@ function buildSkyEnv(){skyU={dawn:{value:0},uT:UT.time,storm:UT.storm};const sm=
  const es=new THREE.Scene();es.add(new THREE.Mesh(new THREE.SphereGeometry(50,20,12),new THREE.MeshBasicMaterial({color:new THREE.Color(.05,.07,.12),side:THREE.BackSide})));const g=new THREE.Mesh(new THREE.PlaneGeometry(100,100).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(.13,.15,.2)}));g.position.y=-4;es.add(g);
  for(let i=0;i<120;i++){const a=R(0,TAU),d=R(18,34),w=R(.6,3),h=R(.5,2.4);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({side:2,color:new THREE.Color(...pick([[5,3,1.4],[4,2.6,1.3],[1.4,2,4],[3,.7,.6],[3,3,3]]))}));m.position.set(Math.sin(a)*d,R(-3,15),Math.cos(a)*d);m.lookAt(0,m.position.y,0);es.add(m)}
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(es,.02).texture}
+// other modules cannot assign to an imported binding, so they use these
+export function setReflCam(v){reflCam=v}
+export function setReflRT(v){reflRT=v}

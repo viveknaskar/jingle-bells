@@ -1,4 +1,6 @@
-const OUT={
+import {M} from './chars.js';
+
+export const OUT={
  santa:{santa:1,top:0xa3060c,pants:0x9a060b,trim:0xf2efe8,belly:.15,wide:1.12,hem:.76,belt:1,boots:0x0c0a0a,bootH:.42,glove:0x111010,skin:0xd99a7c,hair:0xf0eeea,brow:0xf0eeea,specs:1,chub:.9,redNose:1,eye:0x3f6fa8,leg:1.12,arm:1.1},
  king1:{top:0xe9e4da,pants:0xe4dfd4,shirt:0x14060a,tmat:M.cloth,hem:.84,skin:0xc08a68,hair:0x15100d,hairS:'slick',shades:1,goatee:1,chain:1,belly:.07,wide:1.1,boots:0x1a0d08,chub:.4},
  king2:{top:0x3c0f52,pants:0x15131a,furcol:0x8a7a68,tmat:M.silk,hem:.66,shirt:0x0b0b0d,skin:0x7a4c34,hair:0x0c0a09,hat:'fedora',hatc:0x2b0b3a,shades:1,chain:1,belly:.05,wide:1.12,tache:1,boots:0x201018},

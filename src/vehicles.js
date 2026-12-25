@@ -1,8 +1,13 @@
+import * as THREE from 'three';
+import {Body, M, charMat, clamp, lerp, smooth} from './chars.js';
+import {GB, PI, TAU, V3, camera, scene} from './core.js';
+import {_w1, carPaint} from './real.js';
+
 // ===== VEHICLES =====
-const NW=()=>[[0,1]],PAINT=[.2,0,.0001],GLASSM=[.06,0,0];
-const bodyGeo=f=>{const B=new Body();f(B);const g=B.build();g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');return g};
+export const NW=()=>[[0,1]],PAINT=[.2,0,.0001],GLASSM=[.06,0,0];
+export const bodyGeo=f=>{const B=new Body();f(B);const g=B.build();g.deleteAttribute('skinIndex');g.deleteAttribute('skinWeight');return g};
 const X_=[1,0,0],Y_=[0,1,0],Z_=[0,0,1];
-const VT={sedan:{L:4.7,W:.92,belt:.92,roof:1.44,cab:[-1.45,.95,-.85,.25]},suv:{L:5.0,W:.99,belt:1.08,roof:1.84,cab:[-2.2,.95,-1.95,.35]},van:{L:5.6,W:1.0,belt:1.15,roof:2.2,cab:[-2.55,1.9,-2.45,1.25]}};
+export const VT={sedan:{L:4.7,W:.92,belt:.92,roof:1.44,cab:[-1.45,.95,-.85,.25]},suv:{L:5.0,W:.99,belt:1.08,roof:1.84,cab:[-2.2,.95,-1.95,.35]},van:{L:5.6,W:1.0,belt:1.15,roof:2.2,cab:[-2.55,1.9,-2.45,1.25]}};
 function carGeos(t,extra){const v=VT[t],hl=v.L/2,W=v.W,b=v.belt;const wz=[hl-.88,-hl+.92];const white=[1,1,1],blk=[.012,.012,.014];
  const paint=bodyGeo(B=>{const st=[[-hl,.70,.13,.60],[-hl+.05,.84,.22,.62],[-hl+.25,.95,.27,.65],[-hl+.7,1,.285,.66],[-.6,1,.29,.665],[.6,1,.29,.66],[hl-1.0,1,.27,.64],[hl-.4,.96,.235,.61],[hl-.1,.86,.19,.57],[hl,.70,.12,.55]];const k=b/.955;
   B.loft(smooth(st.map(([z,w,h,y])=>({c:[0,y*k,z],a:W*w,b:h*k,b2:h*k,e:4.2})),2),X_,Y_,{n:36,col:white,mat:PAINT,wt:NW});
@@ -26,20 +31,20 @@ function carGeos(t,extra){const v=VT[t],hl=v.L/2,W=v.W,b=v.belt;const wz=[hl-.88
   if(extra=='police'||extra=='taxi')for(const s of[1,-1])B.box([s*(W+.003),.62,.02],[.006,extra=='police'?.2:.05,extra=='police'?.95:1.4],extra=='police'?[.85,.85,.88]:[.02,.02,.02],[.3,0,.01],NW)});
  const glow=new GB();const lb=(x,y,z,sx,sy,sz,c)=>glow.box(x-sx,y-sy,z-sz,x+sx,y+sy,z+sz,c,'nsewtb');const ly=.66*b/.95;for(const s of[1,-1]){lb(s*W*.68,ly,hl-.07,.15,.055,.05,[7,6.4,5.2]);lb(s*W*.7,ly+.06,-hl+.045,.15,.05,.035,[3.4,.12,.08])}if(extra=='taxi')lb(0,v.roof+.13,-.3,.26,.09,.08,[3.6,2.6,.9]);
  return{paint,trim,glow:glow.build(),hl,W}}
-const KINDS={sedan:['sedan',''],taxi:['sedan','taxi'],suv:['suv',''],truck:['van','box'],police:['sedan','police']};
-const FLEET={},VEH=[];const glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
+export const KINDS={sedan:['sedan',''],taxi:['sedan','taxi'],suv:['suv',''],truck:['van','box'],police:['sedan','police']};
+export const FLEET={},VEH=[];const glowMat=new THREE.MeshBasicMaterial({vertexColors:true});
 const PAINTS=[[.03,.03,.035],[.5,.52,.55],[.12,.02,.025],[.02,.05,.12],[.62,.62,.6],[.05,.09,.07],[.2,.19,.18]];
-function buildFleet(){for(const k in KINDS){const g=carGeos(...KINDS[k]),N=k=='police'?6:40;const f=FLEET[k]={g,n:0,N,m:[new THREE.InstancedMesh(g.paint,carPaint(KINDS[k][0]),N),new THREE.InstancedMesh(g.trim,charMat,N),new THREE.InstancedMesh(g.glow,glowMat,N)]};f.m.forEach((m,i)=>{m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=i<2;m.layers.enable(1);m.count=0;scene.add(m)});f.m[0].setColorAt(0,new THREE.Color(1,1,1))}
+export function buildFleet(){for(const k in KINDS){const g=carGeos(...KINDS[k]),N=k=='police'?6:40;const f=FLEET[k]={g,n:0,N,m:[new THREE.InstancedMesh(g.paint,carPaint(KINDS[k][0]),N),new THREE.InstancedMesh(g.trim,charMat,N),new THREE.InstancedMesh(g.glow,glowMat,N)]};f.m.forEach((m,i)=>{m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=i<2;m.layers.enable(1);m.count=0;scene.add(m)});f.m[0].setColorAt(0,new THREE.Color(1,1,1))}
  for(let i=0;i<2;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,.1,.22),new THREE.MeshBasicMaterial());m.layers.enable(1)}}
-function addVeh(kind,x,z,h,mode){const v={kind,x,z,y:0,h,v:0,vy:0,mode,col:kind=='taxi'?[.85,.5,.02]:kind=='police'?[.02,.04,.11]:kind=='truck'?[.7,.68,.62]:PAINTS[Math.floor(Math.random()*PAINTS.length)],roll:0,pitch:0,steer:0,hl:FLEET[kind].g.hl,W:FLEET[kind].g.W};VEH.push(v);return v}
-const _m=new THREE.Matrix4(),_p=V3(0,0,0),_s=V3(1,1,1),_qq=new THREE.Quaternion(),_eu=new THREE.Euler(0,0,0,'YXZ'),_col=new THREE.Color();
+export function addVeh(kind,x,z,h,mode){const v={kind,x,z,y:0,h,v:0,vy:0,mode,col:kind=='taxi'?[.85,.5,.02]:kind=='police'?[.02,.04,.11]:kind=='truck'?[.7,.68,.62]:PAINTS[Math.floor(Math.random()*PAINTS.length)],roll:0,pitch:0,steer:0,hl:FLEET[kind].g.hl,W:FLEET[kind].g.W};VEH.push(v);return v}
+export const _m=new THREE.Matrix4(),_p=V3(0,0,0),_s=V3(1,1,1),_qq=new THREE.Quaternion(),_eu=new THREE.Euler(0,0,0,'YXZ'),_col=new THREE.Color();
 const copBars=[];
-function drawFleet(){for(const k in FLEET)FLEET[k].n=0;let ci=0;for(const v of VEH){const f=FLEET[v.kind];if(f.n>=f.N)continue;const d=Math.hypot(v.x-camera.position.x,v.z-camera.position.z);if(d>330)continue;_eu.set(v.bP||0,v.h,v.bR||0);_qq.setFromEuler(_eu);_p.set(v.x,v.y+(v.bY||0),v.z);_m.compose(_p,_qq,_s);f.m.forEach((m,i)=>m.setMatrixAt(f.n,i==2&&v.mode=='parked'?_w1.makeScale(0,0,0):_m));_col.setRGB(...v.col);f.m[0].setColorAt(f.n,_col);f.n++;
+export function drawFleet(){for(const k in FLEET)FLEET[k].n=0;let ci=0;for(const v of VEH){const f=FLEET[v.kind];if(f.n>=f.N)continue;const d=Math.hypot(v.x-camera.position.x,v.z-camera.position.z);if(d>330)continue;_eu.set(v.bP||0,v.h,v.bR||0);_qq.setFromEuler(_eu);_p.set(v.x,v.y+(v.bY||0),v.z);_m.compose(_p,_qq,_s);f.m.forEach((m,i)=>m.setMatrixAt(f.n,i==2&&v.mode=='parked'?_w1.makeScale(0,0,0):_m));_col.setRGB(...v.col);f.m[0].setColorAt(f.n,_col);f.n++;
   if(v.kind=='police'&&v.mode=='police'){let b=copBars[ci];if(!b){b=new THREE.Group();for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.48,.1,.2),new THREE.MeshBasicMaterial());m.position.set(s*.28,1.55,-.3);m.layers.enable(1);b.add(m)}scene.add(b);copBars.push(b)}b.visible=true;b.position.set(v.x,v.y,v.z);b.rotation.y=v.h;const t=Math.floor(performance.now()/110)%4;b.children[0].material.color.setRGB(...(t<2?[12,.3,.3]:[.3,.02,.02]));b.children[1].material.color.setRGB(...(t>=2?[.4,.9,14]:[.02,.02,.3]));ci++}}
  for(;ci<copBars.length;ci++)copBars[ci].visible=false;for(const k in FLEET){const f=FLEET[k];for(const m of f.m){m.count=f.n;m.instanceMatrix.needsUpdate=true}if(f.m[0].instanceColor)f.m[0].instanceColor.needsUpdate=true}}
 // ===== SLEIGH + REINDEER =====
-let sleigh;
-function buildSleigh(){const red=[.42,.012,.02],gold=[.8,.5,.13],G=new THREE.Group();
+export let sleigh;
+export function buildSleigh(){const red=[.42,.012,.02],gold=[.8,.5,.13],G=new THREE.Group();
  const hull=bodyGeo(B=>{// tub: outer skin rising to a scrolled back and a curled dash
   const st=[[-1.45,.5,1.55,.62],[-1.35,.68,1.62,.55],[-1.1,.78,1.55,.45],[-.7,.83,1.3,.4],[-.2,.85,1.08,.38],[.4,.84,1.0,.38],[.9,.78,1.08,.42],[1.25,.68,1.3,.52],[1.45,.52,1.5,.7]];
   const pts=smooth(st.map(([z,w,t,b])=>({c:[0,0,z],a:w,b:t,b2:b})),3);const sheet=(k,col,mat,inner)=>{const S=B.p.length/3,n=22;pts.forEach(r=>{for(let j=0;j<=n;j++){const u=j/n*2-1,a=Math.abs(u);const y0=r.b2,y1=r.b;const x=Math.sign(u)*Math.min(1,Math.pow(a*1.75,.55))*r.a*(a>.5?1+.05*(a-.5):1)*k;const y=a<.35?y0+(inner?.06:0):y0+(inner?.06:0)+(y1-y0-(inner?.03:0))*((a-.35)/.65);B.v([x,y,r.c[2]*(inner?.95:1)],col,mat,[[0,1]])}});const m=n+1;for(let i=0;i<pts.length-1;i++)for(let j=0;j<n;j++){const p=S+i*m+j;inner?B.i.push(p,p+m,p+1,p+1,p+m,p+m+1):B.i.push(p,p+1,p+m,p+1,p+m+1,p+m)}};
@@ -79,8 +84,8 @@ function buildSleigh(){const red=[.42,.012,.02],gold=[.8,.5,.13],G=new THREE.Gro
  const deer={b:mk(bodyG,6),u:mk(up,24),l:mk(lo,24)};const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(14,.6,.4)}));nose.layers.enable(1);G.add(nose);
  const reinM=new THREE.LineBasicMaterial({color:0x1c0d08}),rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*2*3*2),3));const reins=new THREE.LineSegments(rg,reinM);reins.frustumCulled=false;G.add(reins);
  scene.add(G);sleigh={g:G,deer,nose,reins,lamp,x:0,y:0,z:0,h:0,v:0,vy:0,pitch:0,roll:0,ph:0,isSleigh:true,hl:1.9,W:.9,kind:'sleigh'}}
-const _a=new THREE.Matrix4(),_b=new THREE.Matrix4(),_c2=new THREE.Matrix4();
-function poseSleigh(dt){const s=sleigh;s.g.position.set(s.x,s.y,s.z);s.g.rotation.set(s.pitch,s.h,s.roll,'YXZ');const sp=Math.abs(s.v);s.ph+=dt*(sp>.4?4+sp*.32:0);const amp=clamp(sp/9),fly=s.y>1.5?1:0;let li=0;const rp=s.reins.geometry.attributes.position;let ri=0;
+export const _a=new THREE.Matrix4(),_b=new THREE.Matrix4(),_c2=new THREE.Matrix4();
+export function poseSleigh(dt){const s=sleigh;s.g.position.set(s.x,s.y,s.z);s.g.rotation.set(s.pitch,s.h,s.roll,'YXZ');const sp=Math.abs(s.v);s.ph+=dt*(sp>.4?4+sp*.32:0);const amp=clamp(sp/9),fly=s.y>1.5?1:0;let li=0;const rp=s.reins.geometry.attributes.position;let ri=0;
  for(let k=0;k<6;k++){const row=k>>1,side=k%2?1:-1,x=side*.52,z=2.9+row*1.95,ph=s.ph+k*1.13;const bob=Math.sin(ph*2)*.05*amp,pt=Math.sin(ph)*.09*amp;_a.compose(_p.set(x,bob,z),_qq.setFromEuler(_eu.set(pt,Math.sin(ph*.2+k)*.02,0)),_s);s.deer.b.setMatrixAt(k,_a);
   if(k==5){_b.makeTranslation(0,1.6,1.265);_b.premultiply(_a);s.nose.position.setFromMatrixPosition(_b)}
   for(let q=0;q<4;q++){const f=q<2,sx=q%2?.11:-.11;const pp=ph+(f?0:2.5)+(q%2?.5:0);let sw=Math.sin(pp)*.75*amp,kn=(f?-1:1)*0+Math.max(0,Math.cos(pp))*1.15*amp;if(fly){sw+=f?-.35:.35}_b.compose(_p.set(sx,.98,f?.38:-.45),_qq.setFromEuler(_eu.set(sw,0,0)),_s);_b.premultiply(_a);s.deer.u.setMatrixAt(li,_b);_c2.compose(_p.set(0,-.41,0),_qq.setFromEuler(_eu.set(kn*.95,0,0)),_s);_c2.premultiply(_b);s.deer.l.setMatrixAt(li,_c2);li++}
