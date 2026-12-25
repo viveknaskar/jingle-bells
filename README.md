@@ -1,6 +1,6 @@
 <div align="center">
 
-# Slay Bells: New York
+# Jingle Bells: New York
 
 **A 3D open-world Santa game that runs in the browser.**
 
@@ -9,7 +9,7 @@
 ![Platforms: desktop and mobile](https://img.shields.io/badge/platforms-desktop%20%7C%20mobile-2ea44f)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[![Slay Bells: New York trailer preview](docs/media/trailer-preview.gif)](docs/media/trailer.mp4)
+[![Jingle Bells: New York trailer preview](docs/media/trailer-preview.gif)](docs/media/trailer.mp4)
 
 **[Watch the full trailer](docs/media/trailer.mp4)** (40 seconds, with sound)
 
