@@ -15,7 +15,7 @@
 
 **[Watch the full trailer](docs/media/trailer.mp4)** (40 seconds, with sound)
 
-**[Read how it was made](https://thedeveloperstory.com/2026/12/26/i-built-a-3d-santa-game-with-claude-opus-5-6/)** on The Developer Story
+**[Read how it was made on my blog](https://thedeveloperstory.com/2026/12/26/i-built-a-3d-santa-game-with-claude-opus-5-6/)**
 
 </div>
 
